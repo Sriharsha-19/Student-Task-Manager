@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Task Manager</title>
+
+    <!-- Connect CSS file -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <header>
+        <div>
+            <h1>My Task Manager ✨</h1>
+            <p>Organize your day, one task at a time.</p>
+        </div>
+
+        <div class="date">Student Dashboard</div>
+    </header>
+
+    <!-- Dashboard Statistics -->
+    <section class="stats">
+
+        <div class="stat-card">
+            <h3>Total Tasks</h3>
+            <p>{{ total_tasks }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Completed</h3>
+            <p>{{ completed_tasks }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending</h3>
+            <p>{{ pending_tasks }}</p>
+        </div>
+
+    </section>
+
+    <!-- Progress Section -->
+    <section class="progress-section">
+
+        <div class="progress-heading">
+            <h2>My Progress</h2>
+            <strong>{{ progress }}%</strong>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill"
+                 style="width: {{ progress }}%">
+            </div>
+        </div>
+
+        <p>
+            {{ completed_tasks }} out of {{ total_tasks }} tasks completed
+        </p>
+
+    </section>
+
+    <!-- Add New Task -->
+    <section class="add-section">
+
+        <h2>Add a New Task</h2>
+
+        <form action="{{ url_for('add_task') }}"
+              method="POST"
+              class="add-form">
+
+            <input
+                type="text"
+                name="task"
+                placeholder="What do you need to do today?"
+                maxlength="150"
+                required
+            >
+
+            <button type="submit">+ Add Task</button>
+
+        </form>
+
+    </section>
+
+    <!-- Tasks Section -->
+    <section class="tasks-section">
+
+        <h2>My Tasks 📚</h2>
+
+        <!-- Task Filters -->
+        <nav class="filters">
+
+            <a href="{{ url_for('home', filter='all') }}"
+               class="{{ 'active' if filter_type == 'all' else '' }}">
+                All
+            </a>
+
+            <a href="{{ url_for('home', filter='pending') }}"
+               class="{{ 'active' if filter_type == 'pending' else '' }}">
+                Pending
+            </a>
+
+            <a href="{{ url_for('home', filter='completed') }}"
+               class="{{ 'active' if filter_type == 'completed' else '' }}">
+                Completed
+            </a>
+
+        </nav>
+
+        <!-- Display Tasks -->
+        {% if tasks %}
+
+            {% for task in tasks %}
+
+                <div class="task-card">
+
+                    <div class="task-info">
+
+                        <h3 class="{{ 'completed' if task.completed else '' }}">
+                            {{ task.name }}
+                        </h3>
+
+                        {% if task.completed %}
+
+                            <span class="status done">
+                                Completed
+                            </span>
+
+                        {% else %}
+
+                            <span class="status pending">
+                                Pending
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Complete and Delete Buttons -->
+                    <div class="actions">
+
+                        <form
+                            action="{{ url_for('complete_task', task_id=task.id) }}"
+                            method="POST">
+
+                            <button type="submit" class="complete-btn">
+                                {{ 'Undo' if task.completed else 'Complete' }}
+                            </button>
+
+                        </form>
+
+                        <form
+                            action="{{ url_for('delete_task', task_id=task.id) }}"
+                            method="POST">
+
+                            <button type="submit" class="delete-btn">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <!-- Empty Task Message -->
+            <div class="empty-state">
+
+                <h3>No tasks found! 🌸</h3>
+
+                <p>
+                    Try another filter or add a new task.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>Made with ❤️ using Python, Flask and CSS</p>
+    </footer>
+
+</div>
+
+</body>
+</html>
